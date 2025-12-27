@@ -1,86 +1,86 @@
 %YAML:1.0
 
-#common parameters
-imu_topic: "/imu_data"
+# 1. Common Parameters
+imu_topic: "/duckiebot/imu/data"
 image_topic: "/duckiebot/camera1/image_raw"
 output_path: "/home/mnt/ws/output/"
 
-#camera calibration 
+# 2. Camera Calibration (Simulated "Wide Angle")
+# Based on your file: width 320, height 240, FOV 1.04
 model_type: PINHOLE
 camera_name: camera
 image_width: 320
 image_height: 240
 
+# No distortion in simulation
 distortion_parameters:
    k1: 0.0
    k2: 0.0
    p1: 0.0
    p2: 0.0
 
+# Calculated Intrinsics: fx = 320 / (2 * tan(1.04/2)) = 279.7
 projection_parameters:
-   fx: 279.44580226326354
-   fy: 279.44580226326354
-   cx: 160.5
-   cy: 120.5
+   fx: 279.7
+   fy: 279.7
+   cx: 160.0
+   cy: 120.0
 
-# Extrinsic parameter between IMU and Camera.
-estimate_extrinsic: 2   # 0  Have an accurate extrinsic parameters. We will trust the following imu^R_cam, imu^T_cam, don't change it.
-                        # 1  Have an initial guess about extrinsic parameters. We will optimize around your initial guess.
-                        # 2  Don't know anything about extrinsic parameters. You don't need to give R and T. We will try to calibrate it. Do some rotation movement at beginning.
-                        
-#If you choose 0 or 1, you should write down the following matrix.
-#Rotation from camera frame to imu frame, imu^R_cam
+# 3. Extrinsics (Camera to IMU)
+# Let VINS refine the Rotation, but trust the Translation
+estimate_extrinsic: 2
+
+# Rotation (Initial Guess: Identity / Forward)
 extrinsicRotation: !!opencv-matrix
    rows: 3
    cols: 3
    dt: d
-   data: [1, 0, 0, 
-          0, 1, 0, 
-          0, 0, 1]
+   data: [0, 0, 1, 
+         -1, 0, 0, 
+          0, -1, 0]
 
-#Translation from camera frame to imu frame, imu^T_cam
+# Translation (Camera is 5cm ahead of IMU center)
 extrinsicTranslation: !!opencv-matrix
    rows: 3
    cols: 1
    dt: d
-   data: [0, 0, 0]
+   data: [0.05, 0, 0]
 
-#feature traker paprameters
-max_cnt: 150            # max feature number in feature tracking
-min_dist: 30            # min distance between two features 
-freq: 10                # frequence (Hz) of publish tracking result. At least 10Hz for good estimation. If set 0, the frequence will be same as raw image 
-F_threshold: 1.0        # ransac threshold (pixel)
-show_track: 1           # publish tracking image as topic
-equalize: 1             # if image is too dark or light, trun on equalize to find enough features
-fisheye: 0              # if using fisheye, trun on it. A circle mask will be loaded to remove edge noisy points
+# 4. Feature Tracker (Tuned for Performance)
+max_cnt: 150        # Max features to track
+min_dist: 20        # Minimum pixel distance between dots
+freq: 10            # Keyframe frequency (10Hz is safe)
+F_threshold: 1.0    # RANSAC threshold
+show_track: 1       # Show the colorful dots
+equalize: 1         # Brighten dark images
+fisheye: 0          # 0 = Standard Pinhole model
 
-#optimization parameters
-max_solver_time: 0.04   # max solver itration time (ms), to guarantee real time
-max_num_iterations: 8   # max solver itrations, to guarantee real time
-keyframe_parallax: 10.0 # keyframe selection threshold (pixel)
+# 5. Optimization (The "Brain")
+max_solver_time: 0.06
+max_num_iterations: 15
+keyframe_parallax: 10.0 # Pixel movement needed to trigger a map update
 
-#imu parameters       The more accurate parameters you provide, the better performance
-acc_n: 0.08          # accelerometer measurement noise standard deviation. #0.2   0.04
-gyr_n: 0.004         # gyroscope measurement noise standard deviation.     #0.05  0.004
-acc_w: 0.00004       # accelerometer bias random work noise standard deviation.  #0.02
-gyr_w: 2.0e-6        # gyroscope bias random work noise standard deviation.     #4.0e-5
-g_norm: 9.81007      # gravity magnitude
+# 6. IMU Parameters (Simulated)
+# Simulation noise is low, but we keep small non-zero values for stability
+imu_freq: 200       # Standard Sim Frequency
+acc_n: 0.2         # Accelerometer noise
+gyr_n: 0.05       # Gyroscope noise
+acc_w: 0.0002       # Accelerometer random walk
+gyr_w: 4.0e-5       # Gyroscope random walk
+g_norm: 9.81007     # Standard gravity
 
-#loop closure parameters
-loop_closure: 0                    # start loop closure
-fast_relocalization: 0             # useful in real-time and large project
-load_previous_pose_graph: 0        # load and reuse previous pose graph; load from 'pose_graph_save_path'
-pose_graph_save_path: "/home/mnt/ws/output/pose_graph/" # save and load path
+# 7. Loop Closure (Disabled for now to save RAM)
+loop_closure: 0
+load_previous_pose_graph: 0
+fast_relocalization: 0
+pose_graph_save_path: "/home/mnt/ws/output/pose_graph/"
 
-#unsynchronization parameters
-estimate_td: 1                      # online estimate time offset between camera and imu
-td: 0.0                             # initial value of time offset. unit: s. readed image clock + td = real image clock (IMU clock)
+# 8. Time Synchronization (Perfect in Sim)
+estimate_td: 0      # 0 = Trust timestamps exactly
+td: 0.0             # No Wi-Fi lag
 
-#rolling shutter parameters
-rolling_shutter: 0                  # 0: global shutter camera, 1: rolling shutter camera
-rolling_shutter_tr: 0               # unit: s. rolling shutter read out time per frame (from data sheet). 
-
-#visualization parameters
-save_image: 0                       # save image in pose graph for visualization prupose; you can close this function by setting 0 
-visualize_imu_forward: 0            # output imu forward propogation to achieve low latency and high frequence results
-visualize_camera_size: 0.4          # size of camera marker in RVIZ
+# 9. Rolling Shutter (Simulated cameras are Global Shutter)
+rolling_shutter: 0
+rolling_shutter_tr: 0
+visualize_imu_forward: 0
+save_image: 0
