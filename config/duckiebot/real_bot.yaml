@@ -1,0 +1,80 @@
+%YAML:1.0
+# 1. Common
+image_topic: "/hostname/camera_node/image_raw"
+imu_topic: "/hostname/imu_node/data"
+output_path: "/home/mnt/ws/output/"
+
+# 2. Camera
+model_type: PINHOLE
+camera_name: hostname
+image_width: 640
+image_height: 480
+
+distortion_parameters:
+  k1: -0.29737001017583664
+  k2:  0.0712144828034158
+  p1:  0.009038515513244251
+  p2:  0.0004918790707877719
+
+projection_parameters:
+  fx: 328.14298327691455
+  fy: 328.81853413277673
+  cx: 325.9787150773846
+  cy: 221.09822322396954
+
+
+# 3. Extrinsics
+estimate_extrinsic: 2
+
+extrinsicRotation: !!opencv-matrix
+  rows: 3
+  cols: 3
+  dt: d
+  data: [1, 0, 0,
+         0, 1, 0,
+         0, 0, 1]
+
+extrinsicTranslation: !!opencv-matrix
+  rows: 3
+  cols: 1
+  dt: d
+  data: [0.0, 0.0, 0.0]
+
+# 4. Feature tracker
+max_cnt: 250
+min_dist: 30
+freq: 18        # matches your measured ~19 Hz
+F_threshold: 1.0
+show_track: 1
+equalize: 1
+fisheye: 0
+
+# 5. Optimization (The "Brain")
+max_solver_time: 0.06
+max_num_iterations: 15
+keyframe_parallax: 10.0 # Pixel movement needed to trigger a map update
+
+# 6. IMU Parameters (Simulated)
+# Simulation noise is low, but we keep small non-zero values for stability
+imu_freq: 25       # Standard Sim Frequency
+acc_n: 0.2         # Accelerometer noise
+gyr_n: 0.05       # Gyroscope noise
+acc_w: 0.0002       # Accelerometer random walk
+gyr_w: 4.0e-5       # Gyroscope random walk
+g_norm: 9.81007     # Standard gravity
+
+# 7. Loop Closure (Disabled for now to save RAM)
+loop_closure: 0
+load_previous_pose_graph: 0
+fast_relocalization: 0
+pose_graph_save_path: "/home/mnt/ws/output/pose_graph/"
+
+# 8. Time sync
+estimate_td: 0
+td: 0.0
+
+# 9. Rolling shutter
+rolling_shutter: 0
+rolling_shutter_tr: 0
+visualize_imu_forward: 0
+save_image: 0

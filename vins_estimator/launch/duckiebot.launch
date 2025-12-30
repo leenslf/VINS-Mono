@@ -1,5 +1,5 @@
 <launch>
-    <arg name="config_path" default="$(find vins_estimator)/../config/duckiebot/duckiebot_config.yaml" />
+    <arg name="config_path" default="$(find vins_estimator)/../config/duckiebot/real_bot.yaml" />
     <arg name="vins_path" default="$(find vins_estimator)/../config/../" />
     
     <!-- Feature Tracker Node -->
@@ -16,7 +16,7 @@
 
     <!-- Pose Graph (Loop Closure) - Optional, you have loop_closure: 0 anyway -->
     <!-- Uncomment if you want to enable loop closure later -->
-    <!--
+    
     <node name="pose_graph" pkg="pose_graph" type="pose_graph" output="screen">
         <param name="config_file" type="string" value="$(arg config_path)" />
         <param name="visualization_shift_x" type="int" value="0" />
@@ -24,6 +24,6 @@
         <param name="skip_cnt" type="int" value="0" />
         <param name="skip_dis" type="double" value="0" />
     </node>
-    -->
+   
 
 </launch>
